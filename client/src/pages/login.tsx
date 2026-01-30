@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { motion } from "framer-motion";
 import { Leaf, Lock, Mail, Sprout, Wheat } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,8 +41,8 @@ export default function Login() {
 
     try {
       await login(email, password);
-      setLocation("/dashboard");
-      toast({ title: "Welcome back", description: "Your farm overview is ready." });
+      setLocation("/app");
+      toast({ title: "Welcome back", description: "Your farms and fields are ready." });
     } catch (err) {
       toast({
         title: "Sign in failed",
@@ -78,8 +78,7 @@ export default function Login() {
                   <span className="text-primary"> Decide with confidence.</span>
                 </h1>
                 <p className="max-w-prose text-base text-muted-foreground" data-testid="text-login-subtitle">
-                  Crop performance, soil conditions, local weather, and sensor readings—unified into one clean
-                  dashboard.
+                  Crop profiles, soil tracking, weather intelligence, and practical alerts—ready for first review.
                 </p>
               </div>
 
@@ -89,36 +88,22 @@ export default function Login() {
                     <Wheat className="size-4 text-primary" strokeWidth={2.2} />
                     Crops
                   </div>
-                  <div className="mt-1 text-xs text-muted-foreground">Track stages, yield, and tasks.</div>
+                  <div className="mt-1 text-xs text-muted-foreground">Stages, tasks, and yield tracking.</div>
                 </div>
                 <div className="agri-glass rounded-2xl p-4" data-testid="card-feature-soil">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <Leaf className="size-4 text-primary" strokeWidth={2.2} />
                     Soil
                   </div>
-                  <div className="mt-1 text-xs text-muted-foreground">Moisture, pH, nutrients, EC.</div>
+                  <div className="mt-1 text-xs text-muted-foreground">Moisture, pH, EC trends per field.</div>
                 </div>
-                <div className="agri-glass rounded-2xl p-4" data-testid="card-feature-weather">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <div
-                      className="grid size-4 place-items-center rounded-md bg-primary/12 ring-1 ring-primary/20"
-                      aria-hidden="true"
-                    >
-                      <span className="block size-1.5 rounded-full bg-primary" />
-                    </div>
-                    Weather
-                  </div>
-                  <div className="mt-1 text-xs text-muted-foreground">Forecast and rain alerts.</div>
-                </div>
-                <div className="agri-glass rounded-2xl p-4" data-testid="card-feature-sensors">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <div className="grid size-4 place-items-center rounded-md bg-primary/12 ring-1 ring-primary/20">
-                      <span className="block size-1.5 rounded-full bg-primary" />
-                    </div>
-                    Sensors
-                  </div>
-                  <div className="mt-1 text-xs text-muted-foreground">Live readings, battery, status.</div>
-                </div>
+              </div>
+
+              <div className="mt-2 text-sm text-muted-foreground" data-testid="text-login-links">
+                Want the quick tour?{" "}
+                <Link href="/" className="text-primary underline-offset-4 hover:underline" data-testid="link-landing">
+                  Go to landing
+                </Link>
               </div>
             </div>
 
@@ -139,7 +124,7 @@ export default function Login() {
                 <div className="space-y-1">
                   <div className="font-serif text-2xl" data-testid="text-signin-title">Sign in</div>
                   <div className="text-sm text-muted-foreground" data-testid="text-signin-subtitle">
-                    Use the demo credentials to explore the dashboard.
+                    Use the demo credentials to explore the MVP.
                   </div>
                 </div>
                 <div className="grid size-11 place-items-center rounded-2xl bg-primary/10 ring-1 ring-primary/20">
@@ -184,7 +169,7 @@ export default function Login() {
                   </Button>
 
                   <div className="agri-glass rounded-2xl p-3 text-xs text-muted-foreground" data-testid="text-demo-note">
-                    Tip: this is a UI prototype—login just unlocks the dashboard.
+                    Tip: explore Farms & Fields, then log irrigation and add a pest photo.
                   </div>
                 </div>
               </form>
