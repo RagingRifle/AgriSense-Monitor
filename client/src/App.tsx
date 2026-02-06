@@ -33,9 +33,11 @@ function ProtectedRoute(props: { path: string; component: React.ComponentType })
 
 function AppFrame(props: { children: React.ReactNode }) {
   return (
-    <AppShell>
-      <AppStateProvider>{props.children}</AppStateProvider>
-    </AppShell>
+    <AppStateProvider>
+      <AppShell>
+        {props.children}
+      </AppShell>
+    </AppStateProvider>
   );
 }
 
