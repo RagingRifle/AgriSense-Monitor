@@ -17,7 +17,9 @@ export type AppState = {
   setActiveField: (fieldId: string) => void;
 
   addFarm: (farm: Omit<Farm, "id">) => void;
+  updateFarm: (id: string, farm: Partial<Farm>) => void;
   addField: (field: Omit<Field, "id">) => void;
+  updateField: (id: string, field: Partial<Field>) => void;
   addIrrigation: (event: Omit<IrrigationEvent, "id">) => void;
   addPestDisease: (log: Omit<PestDiseaseLog, "id">) => void;
   addYield: (record: Omit<YieldRecord, "id">) => void;
@@ -60,9 +62,17 @@ export function AppStateProvider(props: { children: React.ReactNode }) {
     setFarms(prev => [...prev, newFarm]);
   }, []);
 
+  const updateFarm = React.useCallback((id: string, updates: Partial<Farm>) => {
+    setFarms(prev => prev.map(f => f.id === id ? { ...f, ...updates } : f));
+  }, []);
+
   const addField = React.useCallback((field: Omit<Field, "id">) => {
     const newField = { ...field, id: uid("p") };
     setFields(prev => [...prev, newField]);
+  }, []);
+
+  const updateField = React.useCallback((id: string, updates: Partial<Field>) => {
+    setFields(prev => prev.map(f => f.id === id ? { ...f, ...updates } : f));
   }, []);
 
   const addIrrigation = React.useCallback((event: Omit<IrrigationEvent, "id">) => {
@@ -131,7 +141,9 @@ export function AppStateProvider(props: { children: React.ReactNode }) {
       setActiveFarm,
       setActiveField,
       addFarm,
+      updateFarm,
       addField,
+      updateField,
       addIrrigation,
       addPestDisease,
       addYield,
@@ -150,7 +162,9 @@ export function AppStateProvider(props: { children: React.ReactNode }) {
       setActiveFarm,
       setActiveField,
       addFarm,
+      updateFarm,
       addField,
+      updateField,
       addIrrigation,
       addPestDisease,
       addYield,

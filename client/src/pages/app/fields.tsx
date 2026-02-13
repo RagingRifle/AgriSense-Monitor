@@ -1,6 +1,6 @@
 import * as React from "react";
 import { motion } from "framer-motion";
-import { Building2, MapPin, Plus, Tractor } from "lucide-react";
+import { Building2, Edit2, MapPin, Plus, Tractor } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,13 +12,18 @@ import { useAppState, useCropById } from "@/state/app-state";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export default function FieldsPage() {
-  const { farms, fields, activeFarmId, setActiveFarm, setActiveField, addFarm } = useAppState();
+  const { farms, fields, activeFarmId, setActiveFarm, setActiveField, addFarm, updateFarm, updateField } = useAppState();
   const { toast } = useToast();
 
   const [farmQuery, setFarmQuery] = React.useState("");
   const [newFarmName, setNewFarmName] = React.useState("");
   const [newFarmLoc, setNewFarmLoc] = React.useState("");
   const [isAdding, setIsAdding] = React.useState(false);
+
+  // Editing state
+  const [editingId, setEditingId] = React.useState<string | null>(null);
+  const [editName, setEditName] = React.useState("");
+  const [editType, setEditType] = React.useState<"farm" | "field" | null>(null);
 
   const farmList = farms.filter((f) => f.name.toLowerCase().includes(farmQuery.toLowerCase()));
 
@@ -29,6 +34,25 @@ export default function FieldsPage() {
     setNewFarmLoc("");
     setIsAdding(false);
     toast({ title: "Farm added", description: `${newFarmName} has been created.` });
+  };
+
+  const startEdit = (id: string, name: string, type: "farm" | "field") => {
+    setEditingId(id);
+    setEditName(name);
+    setEditType(type);
+  };
+
+  const handleSaveEdit = () => {
+    if (!editingId || !editName || !editType) return;
+    if (editType === "farm") {
+      updateFarm(editingId, { name: editName });
+    } else {
+      updateField(editingId, { name: editName });
+    }
+    setEditingId(null);
+    setEditName("");
+    setEditType(null);
+    toast({ title: "Updated", description: "Name has been updated successfully." });
   };
 
   return (
@@ -90,28 +114,44 @@ export default function FieldsPage() {
 
           <div className="mt-4 grid gap-2" data-testid="list-farms">
             {farmList.map((f) => (
-              <button
+              <div
                 key={f.id}
                 className={
-                  "w-full rounded-2xl border bg-background/40 p-4 text-left transition hover:bg-background/55 " +
+                  "relative group w-full rounded-2xl border bg-background/40 p-4 text-left transition hover:bg-background/55 " +
                   (f.id === activeFarmId ? "ring-2 ring-primary/25 border-primary/20" : "border-border/50")
                 }
-                onClick={() => setActiveFarm(f.id)}
-                data-testid={`row-farm-${f.id}`}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-medium" data-testid={`text-farm-name-${f.id}`}>{f.name}</div>
-                    <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground" data-testid={`text-farm-loc-${f.id}`}>
-                      <MapPin className="size-3.5" />
-                      {f.location}
+                <button
+                  className="w-full h-full text-left pr-8"
+                  onClick={() => setActiveFarm(f.id)}
+                  data-testid={`row-farm-${f.id}`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-medium" data-testid={`text-farm-name-${f.id}`}>{f.name}</div>
+                      <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground" data-testid={`text-farm-loc-${f.id}`}>
+                        <MapPin className="size-3.5" />
+                        {f.location}
+                      </div>
                     </div>
+                    <Badge variant="secondary" className="rounded-full" data-testid={`badge-farm-count-${f.id}`}>
+                      {fields.filter((p) => p.farmId === f.id).length}
+                    </Badge>
                   </div>
-                  <Badge variant="secondary" className="rounded-full" data-testid={`badge-farm-count-${f.id}`}>
-                    {fields.filter((p) => p.farmId === f.id).length}
-                  </Badge>
-                </div>
-              </button>
+                </button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-4 right-2 size-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    startEdit(f.id, f.name, "farm");
+                  }}
+                  data-testid={`button-edit-farm-${f.id}`}
+                >
+                  <Edit2 className="size-3.5" />
+                </Button>
+              </div>
             ))}
           </div>
         </Card>
@@ -141,6 +181,7 @@ export default function FieldsPage() {
                     irrigationType={p.irrigationType}
                     cropId={p.cropId}
                     onSelect={() => setActiveField(p.id)}
+                    onEdit={() => startEdit(p.id, p.name, "field")}
                   />
                 );
               })}
@@ -152,6 +193,28 @@ export default function FieldsPage() {
           </div>
         </Card>
       </div>
+
+      {/* Edit Dialog */}
+      <Dialog open={editingId !== null} onOpenChange={(open) => !open && setEditingId(null)}>
+        <DialogContent className="rounded-3xl agri-glass">
+          <DialogHeader>
+            <DialogTitle>Rename {editType === "farm" ? "Farm" : "Field"}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="editName">New Name</Label>
+              <Input
+                id="editName"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                autoFocus
+                onKeyDown={(e) => e.key === "Enter" && handleSaveEdit()}
+              />
+            </div>
+            <Button onClick={handleSaveEdit} className="rounded-xl mt-2">Save Changes</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </motion.div>
   );
 }
@@ -164,28 +227,43 @@ function FieldRow(props: {
   irrigationType: string;
   cropId: string;
   onSelect: () => void;
+  onEdit: () => void;
 }) {
   const crop = useCropById(props.cropId);
 
   return (
-    <button
-      className="w-full rounded-2xl border bg-background/40 p-4 text-left transition hover:bg-background/55"
-      onClick={props.onSelect}
-      data-testid={`row-field-${props.id}`}
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <div className="text-sm font-medium" data-testid={`text-field-name-${props.id}`}>{props.name}</div>
-          <div className="mt-1 text-xs text-muted-foreground" data-testid={`text-field-meta-${props.id}`}>
-            {props.areaHa} ha  {props.soilType}
+    <div className="relative group w-full rounded-2xl border bg-background/40 p-4 text-left transition hover:bg-background/55 border-border/50">
+      <button
+        className="w-full text-left pr-10"
+        onClick={props.onSelect}
+        data-testid={`row-field-${props.id}`}
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <div className="text-sm font-medium" data-testid={`text-field-name-${props.id}`}>{props.name}</div>
+            <div className="mt-1 text-xs text-muted-foreground" data-testid={`text-field-meta-${props.id}`}>
+              {props.areaHa} ha  {props.soilType}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="secondary" className="rounded-full" data-testid={`badge-field-crop-${props.id}`}>{crop?.name ?? "Crop"}</Badge>
+            <Badge variant="secondary" className="rounded-full" data-testid={`badge-field-irrig-${props.id}`}>{props.irrigationType}</Badge>
           </div>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="rounded-full" data-testid={`badge-field-crop-${props.id}`}>{crop?.name ?? "Crop"}</Badge>
-          <Badge variant="secondary" className="rounded-full" data-testid={`badge-field-irrig-${props.id}`}>{props.irrigationType}</Badge>
-        </div>
-      </div>
-    </button>
+      </button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="absolute top-4 right-2 size-8 opacity-0 group-hover:opacity-100 transition-opacity"
+        onClick={(e) => {
+          e.stopPropagation();
+          props.onEdit();
+        }}
+        data-testid={`button-edit-field-${props.id}`}
+      >
+        <Edit2 className="size-4" />
+      </Button>
+    </div>
   );
 }
