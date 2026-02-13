@@ -26,9 +26,9 @@ export function AuthProvider(props: { children: React.ReactNode }) {
     }
 
     setUser({
-      name: "Amina Patel",
-      farmName: "Green Valley Farm",
-      location: "Nakuru County",
+      name: "Vikas Kannan",
+      farmName: "Sunrise Agro Hub",
+      location: "Karnataka, India",
     });
   }, []);
 

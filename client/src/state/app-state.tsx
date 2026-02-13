@@ -16,6 +16,8 @@ export type AppState = {
   setActiveFarm: (farmId: string) => void;
   setActiveField: (fieldId: string) => void;
 
+  addFarm: (farm: Omit<Farm, "id">) => void;
+  addField: (field: Omit<Field, "id">) => void;
   addIrrigation: (event: Omit<IrrigationEvent, "id">) => void;
   addPestDisease: (log: Omit<PestDiseaseLog, "id">) => void;
   addYield: (record: Omit<YieldRecord, "id">) => void;
@@ -29,9 +31,9 @@ function uid(prefix: string) {
 }
 
 export function AppStateProvider(props: { children: React.ReactNode }) {
-  const [farms] = React.useState(demo.farms);
-  const [fields] = React.useState(demo.fields);
-  const [crops] = React.useState(demo.crops);
+  const [farms, setFarms] = React.useState<Farm[]>(demo.farms);
+  const [fields, setFields] = React.useState<Field[]>(demo.fields);
+  const [crops] = React.useState<CropProfile[]>(demo.crops);
 
   const [irrigation, setIrrigation] = React.useState<IrrigationEvent[]>(demo.irrigation);
   const [pestDisease, setPestDisease] = React.useState<PestDiseaseLog[]>(demo.pestDisease);
@@ -52,6 +54,16 @@ export function AppStateProvider(props: { children: React.ReactNode }) {
   );
 
   const setActiveField = React.useCallback((fieldId: string) => setActiveFieldId(fieldId), []);
+
+  const addFarm = React.useCallback((farm: Omit<Farm, "id">) => {
+    const newFarm = { ...farm, id: uid("f") };
+    setFarms(prev => [...prev, newFarm]);
+  }, []);
+
+  const addField = React.useCallback((field: Omit<Field, "id">) => {
+    const newField = { ...field, id: uid("p") };
+    setFields(prev => [...prev, newField]);
+  }, []);
 
   const addIrrigation = React.useCallback((event: Omit<IrrigationEvent, "id">) => {
     setIrrigation((prev) => [{ ...event, id: uid("ir") }, ...prev]);
@@ -118,6 +130,8 @@ export function AppStateProvider(props: { children: React.ReactNode }) {
       activeFieldId,
       setActiveFarm,
       setActiveField,
+      addFarm,
+      addField,
       addIrrigation,
       addPestDisease,
       addYield,
@@ -135,6 +149,8 @@ export function AppStateProvider(props: { children: React.ReactNode }) {
       activeFieldId,
       setActiveFarm,
       setActiveField,
+      addFarm,
+      addField,
       addIrrigation,
       addPestDisease,
       addYield,

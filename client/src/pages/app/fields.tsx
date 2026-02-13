@@ -9,14 +9,27 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAppState, useCropById } from "@/state/app-state";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export default function FieldsPage() {
-  const { farms, fields, activeFarmId, setActiveFarm, setActiveField } = useAppState();
+  const { farms, fields, activeFarmId, setActiveFarm, setActiveField, addFarm } = useAppState();
   const { toast } = useToast();
 
   const [farmQuery, setFarmQuery] = React.useState("");
+  const [newFarmName, setNewFarmName] = React.useState("");
+  const [newFarmLoc, setNewFarmLoc] = React.useState("");
+  const [isAdding, setIsAdding] = React.useState(false);
 
   const farmList = farms.filter((f) => f.name.toLowerCase().includes(farmQuery.toLowerCase()));
+
+  const handleAddFarm = () => {
+    if (!newFarmName || !newFarmLoc) return;
+    addFarm({ name: newFarmName, location: newFarmLoc });
+    setNewFarmName("");
+    setNewFarmLoc("");
+    setIsAdding(false);
+    toast({ title: "Farm added", description: `${newFarmName} has been created.` });
+  };
 
   return (
     <motion.div
@@ -30,32 +43,49 @@ export default function FieldsPage() {
         <div className="space-y-1">
           <div className="font-serif text-3xl tracking-tight" data-testid="text-fields-title">Farms & fields</div>
           <div className="text-sm text-muted-foreground" data-testid="text-fields-subtitle">
-            Switch context, view field details, and (in a full app) add new plots.
+            Manage your agricultural estate across different locations.
           </div>
         </div>
-        <Button
-          className="rounded-xl"
-          onClick={() => toast({ title: "Prototype", description: "Adding farms/fields would be enabled in the full app." })}
-          data-testid="button-add-farm"
-        >
-          <Plus className="mr-2 size-4" />
-          Add farm
-        </Button>
+        
+        <Dialog open={isAdding} onOpenChange={setIsAdding}>
+          <DialogTrigger asChild>
+            <Button className="rounded-xl" data-testid="button-add-farm-trigger">
+              <Plus className="mr-2 size-4" />
+              Add farm
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="rounded-3xl agri-glass">
+            <DialogHeader>
+              <DialogTitle>Add New Farm</DialogTitle>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="name">Farm Name</Label>
+                <Input id="name" value={newFarmName} onChange={(e) => setNewFarmName(e.target.value)} placeholder="e.g. Riverfront Estate" />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="location">Location</Label>
+                <Input id="location" value={newFarmLoc} onChange={(e) => setNewFarmLoc(e.target.value)} placeholder="e.g. Pune, Maharashtra" />
+              </div>
+              <Button onClick={handleAddFarm} className="rounded-xl mt-2">Create Farm</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3" data-testid="grid-fields">
         <Card className="agri-glass rounded-3xl p-5 lg:col-span-1" data-testid="card-farms">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-sm font-medium" data-testid="text-farms-title">Farms</div>
-              <div className="text-xs text-muted-foreground" data-testid="text-farms-subtitle">Choose a farm to see its fields.</div>
+              <div className="text-sm font-medium" data-testid="text-farms-title">Your Farms</div>
+              <div className="text-xs text-muted-foreground" data-testid="text-farms-subtitle">Switch to view specific fields.</div>
             </div>
             <Building2 className="size-4 text-muted-foreground" />
           </div>
 
           <div className="mt-4 grid gap-2">
             <Label htmlFor="farmSearch">Search</Label>
-            <Input id="farmSearch" value={farmQuery} onChange={(e) => setFarmQuery(e.target.value)} data-testid="input-farm-search" />
+            <Input id="farmSearch" value={farmQuery} onChange={(e) => setFarmQuery(e.target.value)} data-testid="input-farm-search" placeholder="Filter by name..." />
           </div>
 
           <div className="mt-4 grid gap-2" data-testid="list-farms">
@@ -64,7 +94,7 @@ export default function FieldsPage() {
                 key={f.id}
                 className={
                   "w-full rounded-2xl border bg-background/40 p-4 text-left transition hover:bg-background/55 " +
-                  (f.id === activeFarmId ? "ring-2 ring-primary/25" : "")
+                  (f.id === activeFarmId ? "ring-2 ring-primary/25 border-primary/20" : "border-border/50")
                 }
                 onClick={() => setActiveFarm(f.id)}
                 data-testid={`row-farm-${f.id}`}
@@ -78,7 +108,7 @@ export default function FieldsPage() {
                     </div>
                   </div>
                   <Badge variant="secondary" className="rounded-full" data-testid={`badge-farm-count-${f.id}`}>
-                    {fields.filter((p) => p.farmId === f.id).length} fields
+                    {fields.filter((p) => p.farmId === f.id).length}
                   </Badge>
                 </div>
               </button>
@@ -89,8 +119,8 @@ export default function FieldsPage() {
         <Card className="agri-glass rounded-3xl p-5 lg:col-span-2" data-testid="card-fields">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-sm font-medium" data-testid="text-fieldslist-title">Fields</div>
-              <div className="text-xs text-muted-foreground" data-testid="text-fieldslist-subtitle">Area, crop, irrigation method.</div>
+              <div className="text-sm font-medium" data-testid="text-fieldslist-title">Active Fields</div>
+              <div className="text-xs text-muted-foreground" data-testid="text-fieldslist-subtitle">Details for {farms.find(f => f.id === activeFarmId)?.name}.</div>
             </div>
             <Tractor className="size-4 text-muted-foreground" />
           </div>
@@ -114,10 +144,11 @@ export default function FieldsPage() {
                   />
                 );
               })}
-          </div>
-
-          <div className="mt-4 rounded-2xl border bg-background/40 p-4 text-sm text-muted-foreground" data-testid="text-fields-note">
-            In this prototype, farms/fields are sample data. The UX is ready for real farmer inputs.
+            {fields.filter((p) => p.farmId === activeFarmId).length === 0 && (
+              <div className="text-center py-10 text-sm text-muted-foreground border-2 border-dashed rounded-3xl">
+                No fields added to this farm yet.
+              </div>
+            )}
           </div>
         </Card>
       </div>
